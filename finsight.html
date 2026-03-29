@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSight AI – Financial Decision Copilot</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ─── THEME TOKENS ─── */
+:root {
+  --bg-primary: #0A0B0F;
+  --bg-secondary: #11141C;
+  --bg-card: #161B27;
+  --bg-card-hover: #1C2235;
+  --bg-glass: rgba(22,27,39,0.85);
+  --border: rgba(255,255,255,0.06);
+  --border-accent: rgba(99,179,237,0.25);
+  --accent-blue: #63B3ED;
+  --accent-cyan: #4FD1C5;
+  --accent-green: #68D391;
+  --accent-amber: #F6AD55;
+  --accent-red: #FC8181;
+  --accent-purple: #B794F4;
+  --text-primary: #EDF2F7;
+  --text-secondary: #A0AEC0;
+  --text-muted: #4A5568;
+  --sidebar-width: 240px;
+  --header-h: 60px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+  --glow-blue: 0 0 30px rgba(99,179,237,0.15);
+  --glow-green: 0 0 30px rgba(104,211,145,0.15);
+}
+.light-mode {
+  --bg-primary: #F0F4F8;
+  --bg-secondary: #FAFBFC;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F7F9FC;
+  --bg-glass: rgba(255,255,255,0.9);
+  --border: rgba(0,0,0,0.07);
+  --border-accent: rgba(49,130,206,0.2);
+  --accent-blue: #2B6CB0;
+  --accent-cyan: #2C7A7B;
+  --accent-green: #276749;
+  --accent-amber: #B7791F;
+  --accent-red: #C53030;
+  --accent-purple: #6B46C1;
+  --text-primary: #1A202C;
+  --text-secondary: #4A5568;
+  --text-muted: #CBD5E0;
+  --glow-blue: 0 4px 20px rgba(66,153,225,0.1);
+  --glow-green: 0 4px 20px rgba(72,187,120,0.1);
+}
+
+/* ─── RESET & BASE ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background var(--transition),color var(--transition);
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,textarea{font-family:inherit}
+a{color:inherit;text-decoration:none}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--text-muted);border-radius:99px}
+
+/* ─── LAYOUT ─── */
+.app-shell{display:flex;min-height:100vh}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width:var(--sidebar-width);
+  background:var(--bg-secondary);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  top:0;left:0;bottom:0;
+  z-index:100;
+  transition:transform var(--transition),background var(--transition);
+}
+.sidebar-logo{
+  padding:24px 20px 16px;
+  border-bottom:1px solid var(--border);
+}
+.logo-mark{
+  display:flex;align-items:center;gap:10px;
+  font-family:'Syne',sans-serif;
+  font-size:18px;font-weight:800;
+  color:var(--text-primary);
+}
+.logo-icon{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,#63B3ED,#4FD1C5);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;color:#0A0B0F;
+  flex-shrink:0;
+}
+.logo-sub{font-size:10px;font-weight:400;color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px}
+.sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto}
+.nav-section-label{
+  font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--text-muted);padding:12px 8px 6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:9px;
+  font-size:14px;font-weight:400;color:var(--text-secondary);
+  cursor:pointer;
+  transition:all var(--transition);
+  margin-bottom:2px;position:relative;
+}
+.nav-item:hover{background:var(--bg-card);color:var(--text-primary)}
+.nav-item.active{
+  background:linear-gradient(135deg,rgba(99,179,237,0.15),rgba(79,209,197,0.1));
+  color:var(--accent-blue);
+  border:1px solid rgba(99,179,237,0.2);
+}
+.nav-item.active .nav-icon{color:var(--accent-blue)}
+.nav-icon{width:18px;height:18px;flex-shrink:0;opacity:0.7}
+.nav-item.active .nav-icon{opacity:1}
+.nav-badge{
+  margin-left:auto;
+  background:var(--accent-red);color:#fff;
+  font-size:10px;font-weight:600;
+  padding:1px 6px;border-radius:99px;
+}
+.sidebar-footer{
+  padding:16px;
+  border-top:1px solid var(--border);
+}
+.user-chip{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;border-radius:var(--radius);
+  background:var(--bg-card);
+  cursor:pointer;
+}
+.user-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent-purple),var(--accent-blue));
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.user-name{font-size:13px;font-weight:500}
+.user-plan{font-size:11px;color:var(--text-muted)}
+
+/* ─── MAIN CONTENT ─── */
+.main{
+  margin-left:var(--sidebar-width);
+  flex:1;
+  display:flex;flex-direction:column;
+  min-height:100vh;
+}
+
+/* ─── TOPBAR ─── */
+.topbar{
+  height:var(--header-h);
+  background:var(--bg-secondary);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 28px;gap:16px;
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(12px);
+}
+.topbar-title{
+  font-family:'Syne',sans-serif;
+  font-size:16px;font-weight:700;
+  flex:1;
+}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.btn-icon{
+  width:34px;height:34px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--bg-card);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--text-secondary);
+  transition:all var(--transition);
+  font-size:14px;
+}
+.btn-icon:hover{background:var(--bg-card-hover);color:var(--text-primary);border-color:var(--border-accent)}
+.alert-pill{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(252,129,129,0.12);
+  border:1px solid rgba(252,129,129,0.25);
+  color:var(--accent-red);
+  font-size:12px;font-weight:500;
+  padding:5px 12px;border-radius:99px;
+  animation:pulse-border 2s infinite;
+}
+@keyframes pulse-border{0%,100%{border-color:rgba(252,129,129,0.25)}50%{border-color:rgba(252,129,129,0.5)}}
+.alert-dot{width:6px;height:6px;background:var(--accent-red);border-radius:50%;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ─── PAGE SECTIONS ─── */
+.page{display:none;padding:28px;animation:fadeIn 0.3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── SECTION HEADER ─── */
+.section-header{margin-bottom:24px}
+.section-title{
+  font-family:'Syne',sans-serif;
+  font-size:22px;font-weight:700;
+  color:var(--text-primary);
+  margin-bottom:4px;
+}
+.section-sub{font-size:14px;color:var(--text-secondary)}
+
+/* ─── CARDS ─── */
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  transition:all var(--transition);
+}
+.card:hover{border-color:var(--border-accent);box-shadow:var(--glow-blue)}
+.card-sm{padding:16px;border-radius:var(--radius)}
+
+/* ─── GRID LAYOUTS ─── */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+
+/* ─── METRIC CARDS ─── */
+.metric-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+  transition:all var(--transition);
+}
+.metric-card::before{
+  content:'';position:absolute;
+  top:0;right:0;width:80px;height:80px;
+  border-radius:50%;
+  opacity:0.06;transform:translate(20px,-20px);
+}
+.metric-card.blue::before{background:var(--accent-blue)}
+.metric-card.green::before{background:var(--accent-green)}
+.metric-card.amber::before{background:var(--accent-amber)}
+.metric-card.purple::before{background:var(--accent-purple)}
+.metric-card:hover{transform:translateY(-2px);box-shadow:var(--glow-blue)}
+.metric-label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px}
+.metric-value{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text-primary);margin-bottom:6px}
+.metric-change{font-size:12px;display:flex;align-items:center;gap:4px}
+.metric-change.up{color:var(--accent-green)}
+.metric-change.down{color:var(--accent-red)}
+.metric-icon{position:absolute;top:20px;right:20px;font-size:22px;opacity:0.6}
+
+/* ─── SCORE RING ─── */
+.score-ring-wrap{display:flex;align-items:center;gap:24px;margin-bottom:20px}
+.score-ring-svg{width:100px;height:100px;flex-shrink:0}
+.score-ring-info{flex:1}
+.score-ring-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px}
+.score-ring-sub{font-size:13px;color:var(--text-secondary);line-height:1.5}
+
+/* ─── RISK BADGE ─── */
+.risk-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 14px;border-radius:99px;
+  font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;
+}
+.risk-badge.low{background:rgba(104,211,145,0.12);color:var(--accent-green);border:1px solid rgba(104,211,145,0.2)}
+.risk-badge.medium{background:rgba(246,173,85,0.12);color:var(--accent-amber);border:1px solid rgba(246,173,85,0.2)}
+.risk-badge.high{background:rgba(252,129,129,0.12);color:var(--accent-red);border:1px solid rgba(252,129,129,0.2)}
+
+/* ─── PORTFOLIO TABLE ─── */
+.portfolio-table{width:100%;border-collapse:collapse;font-size:14px}
+.portfolio-table th{
+  text-align:left;padding:10px 14px;
+  font-size:11px;letter-spacing:0.07em;text-transform:uppercase;
+  color:var(--text-muted);border-bottom:1px solid var(--border);font-weight:500;
+}
+.portfolio-table td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text-secondary)}
+.portfolio-table tr:last-child td{border-bottom:none}
+.portfolio-table tr:hover td{background:var(--bg-card-hover);color:var(--text-primary)}
+.ticker{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--accent-blue);font-size:13px}
+.pnl-pos{color:var(--accent-green)}
+.pnl-neg{color:var(--accent-red)}
+.sparkline-wrap{display:flex;align-items:center;height:30px}
+
+/* ─── NEWS CARDS ─── */
+.news-grid{display:flex;flex-direction:column;gap:12px}
+.news-item{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  cursor:pointer;
+  transition:all var(--transition);
+  position:relative;
+}
+.news-item:hover{border-color:var(--border-accent);background:var(--bg-card-hover);transform:translateX(4px)}
+.news-item.expanded{border-color:var(--border-accent);background:var(--bg-card-hover)}
+.news-source-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;color:var(--text-muted);margin-bottom:8px;
+}
+.news-headline{font-size:14px;font-weight:500;color:var(--text-primary);line-height:1.5;margin-bottom:8px}
+.news-meta{display:flex;align-items:center;gap:10px}
+.sentiment-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:99px;
+  font-size:11px;font-weight:600;letter-spacing:0.03em;
+}
+.sentiment-tag.positive{background:rgba(104,211,145,0.12);color:var(--accent-green)}
+.sentiment-tag.negative{background:rgba(252,129,129,0.12);color:var(--accent-red)}
+.sentiment-tag.neutral{background:rgba(160,174,192,0.12);color:var(--text-secondary)}
+.news-time{font-size:11px;color:var(--text-muted)}
+.ai-insight-box{
+  margin-top:14px;
+  background:rgba(99,179,237,0.06);
+  border:1px solid rgba(99,179,237,0.15);
+  border-radius:var(--radius);
+  padding:14px;
+  display:none;
+}
+.news-item.expanded .ai-insight-box{display:block;animation:fadeIn 0.3s ease}
+.insight-label{
+  font-size:10px;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--accent-blue);font-weight:600;margin-bottom:8px;
+  display:flex;align-items:center;gap:6px;
+}
+.insight-text{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.impact-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.impact-tag{
+  font-size:11px;padding:3px 9px;border-radius:99px;
+  border:1px solid var(--border);color:var(--text-muted);
+}
+
+/* ─── SIMULATOR ─── */
+.simulator-wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.sim-input-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px}
+.sim-label{font-size:13px;color:var(--text-secondary);margin-bottom:12px;font-weight:500}
+.sim-textarea{
+  width:100%;
+  background:var(--bg-primary);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  color:var(--text-primary);
+  font-size:14px;line-height:1.6;
+  padding:14px;
+  resize:none;height:110px;
+  transition:border-color var(--transition);
+  outline:none;
+}
+.sim-textarea:focus{border-color:var(--border-accent)}
+.sim-textarea::placeholder{color:var(--text-muted)}
+.quick-prompts{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.quick-chip{
+  font-size:12px;padding:5px 12px;border-radius:99px;
+  border:1px solid var(--border);color:var(--text-secondary);
+  cursor:pointer;transition:all var(--transition);background:var(--bg-primary);
+}
+.quick-chip:hover{border-color:var(--border-accent);color:var(--accent-blue)}
+.btn-analyze{
+  width:100%;margin-top:14px;
+  background:linear-gradient(135deg,#63B3ED,#4FD1C5);
+  color:#0A0B0F;font-weight:700;font-size:14px;
+  padding:13px;border-radius:var(--radius);
+  font-family:'Syne',sans-serif;letter-spacing:0.03em;
+  transition:all var(--transition);
+  position:relative;overflow:hidden;
+}
+.btn-analyze:hover{opacity:0.92;transform:translateY(-1px)}
+.btn-analyze:active{transform:translateY(0)}
+.sim-result{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;min-height:300px;display:flex;flex-direction:column;gap:14px}
+.sim-placeholder{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  color:var(--text-muted);gap:12px;text-align:center;
+}
+.sim-placeholder-icon{font-size:36px;opacity:0.4}
+.sim-placeholder-text{font-size:13px;line-height:1.5}
+.result-header{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.result-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700}
+.action-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 16px;border-radius:99px;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;
+  margin-left:auto;
+}
+.action-badge.invest{background:rgba(104,211,145,0.15);color:var(--accent-green);border:1px solid rgba(104,211,145,0.25)}
+.action-badge.wait{background:rgba(246,173,85,0.15);color:var(--accent-amber);border:1px solid rgba(246,173,85,0.25)}
+.action-badge.diversify{background:rgba(183,148,244,0.15);color:var(--accent-purple);border:1px solid rgba(183,148,244,0.25)}
+.risk-meter{padding:14px;background:var(--bg-primary);border-radius:var(--radius);border:1px solid var(--border)}
+.meter-label{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+.meter-bar-wrap{height:8px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.meter-bar{height:100%;border-radius:99px;transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
+.meter-bar.low{background:linear-gradient(90deg,#68D391,#4FD1C5)}
+.meter-bar.medium{background:linear-gradient(90deg,#F6AD55,#ED8936)}
+.meter-bar.high{background:linear-gradient(90deg,#FC8181,#F56565)}
+.result-explanation{font-size:13px;color:var(--text-secondary);line-height:1.7}
+.result-bullets{list-style:none;display:flex;flex-direction:column;gap:6px}
+.result-bullets li{
+  font-size:13px;color:var(--text-secondary);
+  display:flex;align-items:flex-start;gap:8px;
+  padding:8px;background:var(--bg-primary);border-radius:8px;
+}
+.result-bullets li::before{content:'→';color:var(--accent-blue);flex-shrink:0;margin-top:1px}
+
+/* ─── LOADING DOTS ─── */
+.loading-dots{display:flex;gap:5px;align-items:center;justify-content:center;padding:20px}
+.loading-dots span{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--accent-blue);
+  animation:dot-bounce 1.2s infinite ease-in-out;
+}
+.loading-dots span:nth-child(2){animation-delay:0.2s;background:var(--accent-cyan)}
+.loading-dots span:nth-child(3){animation-delay:0.4s;background:var(--accent-green)}
+@keyframes dot-bounce{0%,80%,100%{transform:scale(0.8);opacity:0.5}40%{transform:scale(1.2);opacity:1}}
+
+/* ─── BEHAVIORAL INSIGHTS ─── */
+.insight-list{display:flex;flex-direction:column;gap:10px}
+.insight-alert{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:16px;border-radius:var(--radius);
+  border-left:3px solid;
+  transition:all var(--transition);
+}
+.insight-alert:hover{background:var(--bg-card-hover)}
+.insight-alert.warn{background:rgba(246,173,85,0.05);border-left-color:var(--accent-amber)}
+.insight-alert.danger{background:rgba(252,129,129,0.05);border-left-color:var(--accent-red)}
+.insight-alert.info{background:rgba(99,179,237,0.05);border-left-color:var(--accent-blue)}
+.insight-alert.success{background:rgba(104,211,145,0.05);border-left-color:var(--accent-green)}
+.insight-icon{font-size:18px;flex-shrink:0;margin-top:2px}
+.insight-content{flex:1}
+.insight-title{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:3px}
+.insight-desc{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.insight-action{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;color:var(--accent-blue);margin-top:6px;cursor:pointer;
+}
+
+/* ─── EMERGENCY BANNER ─── */
+.emergency-banner{
+  background:linear-gradient(135deg,rgba(252,129,129,0.1),rgba(246,173,85,0.08));
+  border:1px solid rgba(252,129,129,0.2);
+  border-radius:var(--radius-lg);
+  padding:18px 22px;
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:24px;
+  position:relative;overflow:hidden;
+}
+.emergency-banner::before{
+  content:'';position:absolute;
+  left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--accent-red),var(--accent-amber));
+}
+.emergency-icon{font-size:24px;flex-shrink:0}
+.emergency-text{flex:1}
+.emergency-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--accent-red);margin-bottom:2px}
+.emergency-desc{font-size:13px;color:var(--text-secondary)}
+.emergency-btn{
+  padding:8px 18px;border-radius:99px;
+  border:1px solid rgba(252,129,129,0.3);
+  background:rgba(252,129,129,0.1);
+  color:var(--accent-red);font-size:12px;font-weight:600;
+  cursor:pointer;transition:all var(--transition);white-space:nowrap;
+}
+.emergency-btn:hover{background:rgba(252,129,129,0.2)}
+
+/* ─── CHART CONTAINERS ─── */
+.chart-wrap{position:relative;width:100%}
+.chart-wrap-200{height:200px}
+.chart-wrap-180{height:180px}
+.chart-wrap-160{height:160px}
+
+/* ─── CHATBOT ─── */
+.chat-toggle{
+  position:fixed;bottom:28px;right:28px;z-index:200;
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,#63B3ED,#4FD1C5);
+  box-shadow:0 4px 20px rgba(99,179,237,0.4);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all var(--transition);
+  font-size:22px;color:#0A0B0F;font-weight:700;
+}
+.chat-toggle:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(99,179,237,0.5)}
+.chat-panel{
+  position:fixed;bottom:90px;right:28px;z-index:200;
+  width:340px;
+  background:var(--bg-card);
+  border:1px solid var(--border-accent);
+  border-radius:var(--radius-lg);
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  transform:scale(0.95) translateY(10px);
+  opacity:0;pointer-events:none;
+  transition:all 0.25s cubic-bezier(0.4,0,0.2,1);
+  max-height:480px;
+}
+.chat-panel.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all}
+.chat-header{
+  padding:14px 18px;
+  background:linear-gradient(135deg,rgba(99,179,237,0.1),rgba(79,209,197,0.07));
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.chat-header-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.chat-status{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--accent-green)}
+.chat-status-dot{width:6px;height:6px;background:var(--accent-green);border-radius:50%;animation:blink 2s infinite}
+.chat-messages{
+  flex:1;overflow-y:auto;padding:16px;
+  display:flex;flex-direction:column;gap:10px;
+  max-height:320px;
+}
+.chat-msg{
+  max-width:88%;
+  padding:10px 13px;border-radius:12px;
+  font-size:13px;line-height:1.5;
+}
+.chat-msg.ai{
+  background:var(--bg-primary);border:1px solid var(--border);
+  color:var(--text-secondary);align-self:flex-start;
+  border-bottom-left-radius:3px;
+}
+.chat-msg.user{
+  background:linear-gradient(135deg,rgba(99,179,237,0.2),rgba(79,209,197,0.15));
+  color:var(--text-primary);align-self:flex-end;
+  border-bottom-right-radius:3px;
+}
+.chat-input-wrap{
+  padding:12px;border-top:1px solid var(--border);
+  display:flex;gap:8px;
+}
+.chat-input{
+  flex:1;background:var(--bg-primary);
+  border:1px solid var(--border);border-radius:99px;
+  color:var(--text-primary);font-size:13px;
+  padding:8px 14px;outline:none;
+  transition:border-color var(--transition);
+}
+.chat-input:focus{border-color:var(--border-accent)}
+.chat-send{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,#63B3ED,#4FD1C5);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:all var(--transition);
+  font-size:14px;color:#0A0B0F;font-weight:700;
+}
+.chat-send:hover{opacity:0.9;transform:scale(1.05)}
+
+/* ─── MINI STAT ROW ─── */
+.stat-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.stat-item{display:flex;flex-direction:column;gap:2px}
+.stat-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.stat-key{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em}
+
+/* ─── MOBILE MENU TOGGLE ─── */
+.menu-toggle{display:none;background:none;border:none;cursor:pointer;font-size:20px;color:var(--text-primary);margin-right:10px}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .simulator-wrap{grid-template-columns:1fr}
+  .grid-3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+  :root{--sidebar-width:0px}
+  .sidebar{transform:translateX(-100%);width:240px}
+  .sidebar.mobile-open{transform:translateX(0)}
+  .main{margin-left:0}
+  .menu-toggle{display:flex}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .page{padding:16px}
+  .chat-panel{width:calc(100vw - 48px);right:16px}
+}
+
+/* ─── OVERLAY ─── */
+.sidebar-overlay{
+  display:none;
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;
+}
+.sidebar-overlay.show{display:block}
+
+/* ─── DONUT LEGEND ─── */
+.donut-legend{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary)}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* ─── TABS ─── */
+.tabs{display:flex;gap:2px;background:var(--bg-primary);border-radius:99px;padding:3px;width:fit-content;margin-bottom:20px}
+.tab-btn{
+  padding:6px 18px;border-radius:99px;
+  font-size:13px;cursor:pointer;
+  transition:all var(--transition);color:var(--text-muted);
+}
+.tab-btn.active{background:var(--bg-card);color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,0.2)}
+
+/* ─── DIVIDER ─── */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* ─── TAG CLOUD ─── */
+.tag-cloud{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.tag{
+  font-size:12px;padding:4px 12px;border-radius:99px;
+  border:1px solid var(--border);color:var(--text-muted);
+  cursor:pointer;transition:all var(--transition);
+}
+.tag:hover{border-color:var(--border-accent);color:var(--accent-blue)}
+</style>
+</head>
+<body>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">FS</div>
+      <div>
+        <div>FinSight <span style="color:var(--accent-cyan)">AI</span></div>
+        <div class="logo-sub">Decision Copilot</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" onclick="navigate('dashboard',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="1.8"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('news',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2z" stroke-width="1.8"/><path d="M16 2v4M8 2v4M3 10h18" stroke-width="1.8"/></svg>
+      News Analyzer
+      <span class="nav-badge">5</span>
+    </div>
+    <div class="nav-item" onclick="navigate('simulator',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="1.8"/><path d="M12 8v4l3 3" stroke-width="1.8" stroke-linecap="round"/></svg>
+      AI Simulator
+    </div>
+    <div class="nav-item" onclick="navigate('insights',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-width="1.8"/></svg>
+      Behavioral Insights
+      <span class="nav-badge">3</span>
+    </div>
+
+    <div class="nav-section-label" style="margin-top:12px">Tools</div>
+    <div class="nav-item" onclick="navigate('simulator',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Portfolio Planner
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 3h18v18H3z" stroke-width="1.8"/><path d="M3 9h18M9 21V9" stroke-width="1.8"/></svg>
+      Reports
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-avatar">AR</div>
+      <div>
+        <div class="user-name">Arjun Rao</div>
+        <div class="user-plan">Pro Plan · Active</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<div class="main">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="alert-pill">
+        <span class="alert-dot"></span>
+        Market Alert Active
+      </div>
+      <button class="btn-icon" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">☀️</button>
+    </div>
+  </header>
+
+  <!-- ─── DASHBOARD PAGE ─── -->
+  <section class="page active" id="page-dashboard">
+    
+    <!-- Emergency Banner -->
+    <div class="emergency-banner">
+      <div class="emergency-icon">⚠️</div>
+      <div class="emergency-text">
+        <div class="emergency-title">Market Volatility Alert — Elevated Risk Today</div>
+        <div class="emergency-desc">Nifty 50 showing 2.3% intraday swing · VIX at 21.4 (High) · Suggested: Hold core positions, avoid leverage</div>
+      </div>
+      <button class="emergency-btn" onclick="navigate('insights',document.querySelector('[onclick*=insights]'))">Review Portfolio →</button>
+    </div>
+
+    <!-- Top Metrics -->
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="metric-card blue">
+        <div class="metric-label">Financial Health Score</div>
+        <div class="metric-value" style="color:var(--accent-blue)">74<span style="font-size:16px;color:var(--text-muted)">/100</span></div>
+        <div class="metric-change up">↑ +3 points this month</div>
+        <div class="metric-icon">💎</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Portfolio Value</div>
+        <div class="metric-value">₹8.4L</div>
+        <div class="metric-change up">↑ +₹23,400 (2.87%)</div>
+        <div class="metric-icon">📈</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Risk Profile</div>
+        <div class="metric-value" style="font-size:20px;margin-top:4px">
+          <span class="risk-badge medium">⬡ Medium Risk</span>
+        </div>
+        <div class="metric-change" style="color:var(--text-muted);margin-top:8px">Beta: 0.82 · Sharpe: 1.14</div>
+        <div class="metric-icon">🛡️</div>
+      </div>
+    </div>
+
+    <!-- Score + Portfolio -->
+    <div class="grid-2" style="margin-bottom:20px">
+      <!-- Health Score Card -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;color:var(--text-muted);margin-bottom:16px;text-transform:uppercase;letter-spacing:0.08em">Health Breakdown</div>
+        <div class="score-ring-wrap">
+          <svg class="score-ring-svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="url(#scoreGrad)" stroke-width="8"
+              stroke-dasharray="238.76" stroke-dashoffset="62.08" stroke-linecap="round"
+              transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s ease"/>
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#63B3ED"/>
+                <stop offset="100%" stop-color="#4FD1C5"/>
+              </linearGradient>
+            </defs>
+            <text x="50" y="46" text-anchor="middle" fill="#EDF2F7" font-size="20" font-weight="700" font-family="Syne,sans-serif">74</text>
+            <text x="50" y="60" text-anchor="middle" fill="#A0AEC0" font-size="9">GOOD</text>
+          </svg>
+          <div class="score-ring-info">
+            <div class="score-ring-title">Overall Score: <span style="color:var(--accent-blue)">Good</span></div>
+            <div class="score-ring-sub">Your financial health is above average. Focus on reducing debt exposure and increasing emergency fund coverage.</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px">
+              <span>Savings Rate</span><span style="color:var(--accent-green)">82/100</span>
+            </div>
+            <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden">
+              <div style="width:82%;height:100%;background:linear-gradient(90deg,#68D391,#4FD1C5);border-radius:99px"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px">
+              <span>Debt-to-Income</span><span style="color:var(--accent-amber)">61/100</span>
+            </div>
+            <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden">
+              <div style="width:61%;height:100%;background:linear-gradient(90deg,#F6AD55,#ED8936);border-radius:99px"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px">
+              <span>Investment Diversity</span><span style="color:var(--accent-blue)">78/100</span>
+            </div>
+            <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden">
+              <div style="width:78%;height:100%;background:linear-gradient(90deg,#63B3ED,#B794F4);border-radius:99px"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:4px">
+              <span>Emergency Fund</span><span style="color:var(--accent-red)">45/100</span>
+            </div>
+            <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden">
+              <div style="width:45%;height:100%;background:linear-gradient(90deg,#FC8181,#F6AD55);border-radius:99px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Allocation Donut -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;color:var(--text-muted);margin-bottom:16px;text-transform:uppercase;letter-spacing:0.08em">Asset Allocation</div>
+        <div style="display:flex;align-items:center;gap:20px">
+          <div class="chart-wrap chart-wrap-180" style="width:180px;flex-shrink:0">
+            <canvas id="donutChart"></canvas>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#63B3ED"></div>Equities — 42%</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#4FD1C5"></div>Mutual Funds — 28%</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#B794F4"></div>Gold ETF — 15%</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#68D391"></div>Fixed Deposit — 10%</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#F6AD55"></div>Crypto — 5%</div>
+          </div>
+        </div>
+        <div class="divider" style="margin:14px 0"></div>
+        <div class="stat-row">
+          <div class="stat-item"><div class="stat-val" style="color:var(--accent-green)">+18.4%</div><div class="stat-key">YTD Returns</div></div>
+          <div class="stat-item"><div class="stat-val">₹1.2L</div><div class="stat-key">Invested (30d)</div></div>
+          <div class="stat-item"><div class="stat-val" style="color:var(--accent-amber)">1.14</div><div class="stat-key">Sharpe Ratio</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Chart -->
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text-primary)">Portfolio Performance</div>
+          <div style="font-size:12px;color:var(--text-muted)">vs NIFTY 50 benchmark · Last 8 months</div>
+        </div>
+        <div class="tabs">
+          <div class="tab-btn active">8M</div>
+          <div class="tab-btn">1Y</div>
+          <div class="tab-btn">3Y</div>
+        </div>
+      </div>
+      <div class="chart-wrap chart-wrap-200">
+        <canvas id="perfChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Portfolio Table -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div style="font-size:15px;font-weight:600">Holdings</div>
+        <div style="font-size:12px;color:var(--accent-blue);cursor:pointer">View all →</div>
+      </div>
+      <table class="portfolio-table">
+        <thead>
+          <tr>
+            <th>Asset</th>
+            <th>Qty</th>
+            <th>Avg. Cost</th>
+            <th>LTP</th>
+            <th>P&L</th>
+            <th>Weight</th>
+            <th>Trend</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div style="font-weight:500;color:var(--text-primary)">Reliance Industries</div><div class="ticker">RELIANCE</div></td>
+            <td>25</td>
+            <td>₹2,410</td>
+            <td>₹2,687</td>
+            <td class="pnl-pos">+₹6,925 (+11.5%)</td>
+            <td>18%</td>
+            <td><canvas class="sparkline" width="80" height="30" data-vals="60,58,64,62,70,68,75,80"></canvas></td>
+          </tr>
+          <tr>
+            <td><div style="font-weight:500;color:var(--text-primary)">Infosys Ltd</div><div class="ticker">INFY</div></td>
+            <td>40</td>
+            <td>₹1,520</td>
+            <td>₹1,612</td>
+            <td class="pnl-pos">+₹3,680 (+6.1%)</td>
+            <td>14%</td>
+            <td><canvas class="sparkline" width="80" height="30" data-vals="70,68,72,74,71,76,74,78"></canvas></td>
+          </tr>
+          <tr>
+            <td><div style="font-weight:500;color:var(--text-primary)">HDFC Bank</div><div class="ticker">HDFCBANK</div></td>
+            <td>30</td>
+            <td>₹1,680</td>
+            <td>₹1,598</td>
+            <td class="pnl-neg">-₹2,460 (-4.9%)</td>
+            <td>12%</td>
+            <td><canvas class="sparkline" width="80" height="30" data-vals="80,78,75,72,70,68,66,63"></canvas></td>
+          </tr>
+          <tr>
+            <td><div style="font-weight:500;color:var(--text-primary)">SBI Bluechip Fund</div><div class="ticker">MUTUALFUND</div></td>
+            <td>500</td>
+            <td>₹52.40</td>
+            <td>₹61.30</td>
+            <td class="pnl-pos">+₹4,450 (+17%)</td>
+            <td>28%</td>
+            <td><canvas class="sparkline" width="80" height="30" data-vals="50,52,54,56,55,58,60,62"></canvas></td>
+          </tr>
+          <tr>
+            <td><div style="font-weight:500;color:var(--text-primary)">Gold ETF (SGB)</div><div class="ticker">GOLDETF</div></td>
+            <td>10</td>
+            <td>₹5,800</td>
+            <td>₹6,420</td>
+            <td class="pnl-pos">+₹6,200 (+10.7%)</td>
+            <td>15%</td>
+            <td><canvas class="sparkline" width="80" height="30" data-vals="55,57,58,60,62,65,63,68"></canvas></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ─── NEWS PAGE ─── -->
+  <section class="page" id="page-news">
+    <div class="section-header">
+      <div class="section-title">News Impact Analyzer</div>
+      <div class="section-sub">Click any headline to reveal AI-powered sentiment analysis and market impact insights</div>
+    </div>
+
+    <div class="emergency-banner" style="margin-bottom:20px">
+      <div class="emergency-icon">📡</div>
+      <div class="emergency-text">
+        <div class="emergency-title" style="color:var(--accent-amber)">3 High-Impact Stories Detected Today</div>
+        <div class="emergency-desc">AI scanning 2,400+ sources · Last updated 4 minutes ago · Affects your Banking & IT holdings</div>
+      </div>
+    </div>
+
+    <div class="news-grid" id="newsGrid"></div>
+  </section>
+
+  <!-- ─── SIMULATOR PAGE ─── -->
+  <section class="page" id="page-simulator">
+    <div class="section-header">
+      <div class="section-title">AI Investment Simulator</div>
+      <div class="section-sub">Ask any financial question and get an AI-powered analysis with risk assessment</div>
+    </div>
+
+    <div class="simulator-wrap">
+      <div class="sim-input-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,rgba(99,179,237,0.2),rgba(79,209,197,0.15));display:flex;align-items:center;justify-content:center;font-size:16px">🤖</div>
+          <div>
+            <div style="font-size:14px;font-weight:600">Ask FinSight AI</div>
+            <div style="font-size:11px;color:var(--text-muted)">Powered by financial intelligence engine</div>
+          </div>
+        </div>
+        <div class="sim-label">Your question</div>
+        <textarea class="sim-textarea" id="simInput" placeholder="e.g. Should I invest ₹50,000 in Tesla now? or Is gold a good hedge against inflation?"></textarea>
+        <div style="font-size:12px;color:var(--text-muted);margin:10px 0 6px">Quick prompts:</div>
+        <div class="quick-prompts">
+          <div class="quick-chip" onclick="setPrompt('Should I invest ₹10,000 in Tesla right now?')">₹10K in Tesla?</div>
+          <div class="quick-chip" onclick="setPrompt('Is gold a good investment during inflation?')">Gold vs Inflation</div>
+          <div class="quick-chip" onclick="setPrompt('Should I diversify into US tech stocks?')">US Tech Stocks</div>
+          <div class="quick-chip" onclick="setPrompt('Is crypto a good investment for 2025?')">Crypto 2025</div>
+          <div class="quick-chip" onclick="setPrompt('Should I sell HDFC Bank and buy Reliance?')">HDFC vs Reliance</div>
+          <div class="quick-chip" onclick="setPrompt('What are good SIP options for ₹5000/month?')">SIP ₹5K/month</div>
+        </div>
+        <button class="btn-analyze" onclick="runSimulator()">
+          ⚡ Analyze with AI
+        </button>
+      </div>
+
+      <div class="sim-result" id="simResult">
+        <div class="sim-placeholder">
+          <div class="sim-placeholder-icon">🔭</div>
+          <div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:6px">AI Analysis Ready</div>
+            <div class="sim-placeholder-text">Enter a financial question on the left and click Analyze to get an AI-powered decision framework with risk scoring.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── INSIGHTS PAGE ─── -->
+  <section class="page" id="page-insights">
+    <div class="section-header">
+      <div class="section-title">Behavioral Insights</div>
+      <div class="section-sub">AI-detected patterns in your investment behavior · Updated daily</div>
+    </div>
+
+    <div class="emergency-banner" style="margin-bottom:20px">
+      <div class="emergency-icon">🚨</div>
+      <div class="emergency-text">
+        <div class="emergency-title">Market Volatility is High Today — VIX at 21.4</div>
+        <div class="emergency-desc">Recommendation: Hold core positions · Avoid leveraged instruments · Review stop losses on active trades</div>
+      </div>
+      <button class="emergency-btn">Hold Positions ✓</button>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;color:var(--text-muted);margin-bottom:16px;text-transform:uppercase;letter-spacing:0.08em">Behavior Score</div>
+        <div style="display:flex;align-items:center;gap:20px">
+          <svg viewBox="0 0 100 100" width="90" height="90" style="flex-shrink:0">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="url(#behavGrad)" stroke-width="8"
+              stroke-dasharray="238.76" stroke-dashoffset="95.5" stroke-linecap="round"
+              transform="rotate(-90 50 50)"/>
+            <defs><linearGradient id="behavGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F6AD55"/>
+              <stop offset="100%" stop-color="#FC8181"/>
+            </linearGradient></defs>
+            <text x="50" y="46" text-anchor="middle" fill="#EDF2F7" font-size="20" font-weight="700" font-family="Syne,sans-serif">60</text>
+            <text x="50" y="60" text-anchor="middle" fill="#A0AEC0" font-size="9">CAUTION</text>
+          </svg>
+          <div>
+            <div style="font-size:16px;font-weight:600;margin-bottom:6px;color:var(--accent-amber)">Moderate Risk Behavior</div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.5">Some emotional trading patterns detected. 3 alerts require your attention this week.</div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <span class="risk-badge medium">3 Alerts</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;color:var(--text-muted);margin-bottom:16px;text-transform:uppercase;letter-spacing:0.08em">Trading Frequency</div>
+        <div class="chart-wrap chart-wrap-160">
+          <canvas id="freqChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:16px">Active Behavioral Alerts</div>
+      <div class="insight-list" id="insightList"></div>
+    </div>
+  </section>
+
+</div><!-- /main -->
+
+<!-- ─── CHATBOT ─── -->
+<div class="chat-toggle" onclick="toggleChat()" id="chatToggle">💬</div>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-header">
+    <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#63B3ED,#4FD1C5);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#0A0B0F">FS</div>
+    <div>
+      <div class="chat-header-name">FinSight AI</div>
+      <div class="chat-status"><span class="chat-status-dot"></span>Online · Always ready</div>
+    </div>
+    <button class="btn-icon" style="margin-left:auto" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg ai">👋 Hi Arjun! I'm your FinSight AI copilot. Ask me anything about your portfolio, market trends, or investment decisions.</div>
+    <div class="chat-msg ai">📊 Quick tip: Your HDFC Bank position is currently down 4.9%. Want me to analyze whether to hold or exit?</div>
+  </div>
+  <div class="chat-input-wrap">
+    <input class="chat-input" id="chatInput" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')sendChat()">
+    <div class="chat-send" onclick="sendChat()">↑</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ─── NAVIGATION ───
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {dashboard:'Dashboard',news:'News Analyzer',simulator:'AI Simulator',insights:'Behavioral Insights'};
+  document.getElementById('topbarTitle').textContent = titles[page] || page;
+  closeSidebar();
+}
+
+// ─── SIDEBAR MOBILE ───
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+// ─── THEME TOGGLE ───
+let isDark = true;
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('light-mode', !isDark);
+  document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+}
+
+// ─── CHARTS INIT ───
+document.addEventListener('DOMContentLoaded', () => {
+  initDonut();
+  initPerfChart();
+  initSparklines();
+  initFreqChart();
+  renderNews();
+  renderInsights();
+});
+
+function initDonut() {
+  const ctx = document.getElementById('donutChart');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Equities', 'Mutual Funds', 'Gold ETF', 'Fixed Deposit', 'Crypto'],
+      datasets: [{
+        data: [42, 28, 15, 10, 5],
+        backgroundColor: ['#63B3ED','#4FD1C5','#B794F4','#68D391','#F6AD55'],
+        borderWidth: 0,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '72%',
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: (c) => ' ' + c.label + ': ' + c.parsed + '%' }
+      }}
+    }
+  });
+}
+
+function initPerfChart() {
+  const ctx = document.getElementById('perfChart');
+  if (!ctx) return;
+  const labels = ['Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'My Portfolio',
+          data: [100, 104.2, 108.7, 106.1, 111.5, 114.3, 117.8, 118.4],
+          borderColor: '#63B3ED', backgroundColor: 'rgba(99,179,237,0.08)',
+          borderWidth: 2, pointRadius: 4, pointHoverRadius: 6,
+          pointBackgroundColor: '#63B3ED', fill: true, tension: 0.4
+        },
+        {
+          label: 'NIFTY 50',
+          data: [100, 102.1, 104.8, 103.2, 106.7, 108.1, 110.2, 109.8],
+          borderColor: '#4A5568', backgroundColor: 'transparent',
+          borderWidth: 1.5, borderDash: [5,4], pointRadius: 3,
+          pointBackgroundColor: '#4A5568', fill: false, tension: 0.4
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { mode: 'index', intersect: false }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#4A5568', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#4A5568', font: { size: 11 }, callback: v => v + '%' } }
+      }
+    }
+  });
+}
+
+function initSparklines() {
+  document.querySelectorAll('.sparkline').forEach(canvas => {
+    const vals = canvas.dataset.vals.split(',').map(Number);
+    const isUp = vals[vals.length-1] >= vals[0];
+    new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: vals.map((_,i) => i),
+        datasets: [{
+          data: vals,
+          borderColor: isUp ? '#68D391' : '#FC8181',
+          borderWidth: 1.5, pointRadius: 0,
+          fill: false, tension: 0.4
+        }]
+      },
+      options: {
+        responsive: false, animation: false,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: { x: { display: false }, y: { display: false } }
+      }
+    });
+  });
+}
+
+function initFreqChart() {
+  const ctx = document.getElementById('freqChart');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Mon','Tue','Wed','Thu','Fri'],
+      datasets: [{
+        label: 'Trades',
+        data: [3, 7, 2, 9, 5],
+        backgroundColor: (ctx) => {
+          const v = ctx.raw;
+          if (v >= 7) return 'rgba(252,129,129,0.7)';
+          if (v >= 4) return 'rgba(246,173,85,0.7)';
+          return 'rgba(104,211,145,0.7)';
+        },
+        borderRadius: 5, borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#4A5568', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#4A5568', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+// ─── NEWS DATA ───
+const newsData = [
+  {
+    source: 'Economic Times', time: '2h ago',
+    headline: 'RBI holds repo rate at 6.5% amid global uncertainty; signals cautious stance on liquidity',
+    sentiment: 'neutral',
+    impact: ['Banking Sector', 'Bond Markets', 'Housing Finance'],
+    insight: 'The RBI\'s decision to hold rates signals stability but cautious optimism. Banking stocks like HDFC Bank and SBI may see short-term pressure as net interest margins remain compressed. Bond yields likely to stay flat. Housing finance companies could see muted loan growth. Overall neutral impact for your portfolio — your HDFCBANK holding warrants monitoring.'
+  },
+  {
+    source: 'Bloomberg India', time: '4h ago',
+    headline: 'IT sector rally: TCS and Infosys surge 3% as US tech spending rebounds; deal wins accelerate',
+    sentiment: 'positive',
+    impact: ['IT Sector', 'Midcap IT', 'NASDAQ Correlation'],
+    insight: 'Excellent news for your INFY holding! Increased US tech spending directly boosts Indian IT revenue. Infosys specifically has a high sensitivity to US client budgets. This rally could sustain if Q4 deal wins translate to revenue growth. Consider adding to INFY or diversifying into TCS for broader IT exposure. Short-term target: ₹1,750–1,820 range.'
+  },
+  {
+    source: 'Mint', time: '6h ago',
+    headline: 'Global gold prices hit 6-month high as geopolitical tensions escalate in Middle East',
+    sentiment: 'positive',
+    impact: ['Gold ETF', 'Safe Haven Assets', 'Commodity Markets'],
+    insight: 'Your Gold ETF (SGB) position benefits directly from this surge. Geopolitical risk elevates gold demand as a safe-haven asset. Current momentum suggests ₹6,600–6,800 range is achievable in the next 30 days. This also validates your 15% gold allocation as a portfolio hedge. No action needed — let the position run.'
+  },
+  {
+    source: 'Reuters India', time: '9h ago',
+    headline: 'Adani Group shares tumble 5% after fresh regulatory scrutiny report surfaces',
+    sentiment: 'negative',
+    impact: ['Infrastructure', 'Ports & Logistics', 'FII Sentiment'],
+    insight: 'While you have no direct Adani exposure, the broader market sentiment impact is negative. FII confidence in Indian markets could dip temporarily, causing index-level corrections of 0.5–1%. Your Reliance and IT holdings are largely insulated. This is a good opportunity to watch for oversold buying opportunities in quality mid-caps if the selloff broadens.'
+  },
+  {
+    source: 'CNBC Awaaz', time: '11h ago',
+    headline: 'Nifty 50 options data shows highest put-call ratio in 3 months; analysts see support at 21,800',
+    sentiment: 'neutral',
+    impact: ['Index Funds', 'Derivatives', 'Market Breadth'],
+    insight: 'A high put-call ratio signals that traders are buying more puts (bearish bets), which paradoxically often indicates a market bottom — as excessive pessimism can lead to sharp reversals. The 21,800 support level is technically significant. Your mutual fund position should be held; this is not a time to panic-exit SIPs. Recommend continuing systematic investments.'
+  }
+];
+
+function renderNews() {
+  const grid = document.getElementById('newsGrid');
+  if (!grid) return;
+  grid.innerHTML = newsData.map((n, i) => `
+    <div class="news-item" id="news-${i}" onclick="toggleNews(${i})">
+      <div class="news-source-chip">
+        <span style="width:6px;height:6px;background:var(--accent-cyan);border-radius:50%;display:inline-block"></span>
+        ${n.source}
+      </div>
+      <div class="news-headline">${n.headline}</div>
+      <div class="news-meta">
+        <span class="sentiment-tag ${n.sentiment}">${n.sentiment === 'positive' ? '↑ Positive' : n.sentiment === 'negative' ? '↓ Negative' : '→ Neutral'}</span>
+        <span class="news-time">🕐 ${n.time}</span>
+        <span style="margin-left:auto;font-size:11px;color:var(--text-muted)">Click for AI insight ▸</span>
+      </div>
+      <div class="ai-insight-box">
+        <div class="insight-label">
+          <span>🤖</span> AI Insight
+        </div>
+        <div class="insight-text">${n.insight}</div>
+        <div class="impact-tags">
+          ${n.impact.map(t => `<span class="impact-tag">${t}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleNews(i) {
+  const el = document.getElementById('news-' + i);
+  el.classList.toggle('expanded');
+}
+
+// ─── SIMULATOR ───
+const simResponses = {
+  default: {
+    title: 'General Investment Analysis',
+    risk: 'Medium', riskPct: 55,
+    action: 'diversify',
+    bullets: [
+      'Diversification across asset classes reduces concentration risk significantly.',
+      'Consider a 60/30/10 split: equities, debt instruments, and alternatives.',
+      'Review your investment horizon before committing large capital.',
+      'Set a clear stop-loss at 8–10% below entry price for equities.'
+    ],
+    explanation: 'Based on current market conditions and your risk profile, a diversified approach is recommended. Avoid putting all capital into a single asset class or sector.'
+  },
+  tesla: {
+    title: 'Tesla (TSLA) Investment Analysis',
+    risk: 'High', riskPct: 82,
+    action: 'wait',
+    bullets: [
+      'Tesla faces pricing pressure from BYD and domestic EV competition in key markets.',
+      'USD/INR volatility adds an additional 4–8% currency risk for Indian investors.',
+      'Q4 2024 delivery numbers disappointed — analyst downgrades possible in near term.',
+      'Consider waiting for a technical retest of the $180 support zone for better entry.'
+    ],
+    explanation: 'Tesla currently carries elevated risk due to competitive pressures in the EV sector, declining margins, and currency risk for Indian investors. The stock is at a technically uncertain level.'
+  },
+  gold: {
+    title: 'Gold Investment Analysis',
+    risk: 'Low', riskPct: 22,
+    action: 'invest',
+    bullets: [
+      'Gold historically outperforms in inflationary environments — ideal as a hedge.',
+      'Central bank buying at record levels provides strong fundamental demand support.',
+      'Sovereign Gold Bonds (SGB) offer 2.5% interest + capital appreciation — optimal for Indian investors.',
+      'Recommended allocation: 10–20% of portfolio. You currently hold 15% — well-positioned.'
+    ],
+    explanation: 'Gold is an excellent inflation hedge and safe-haven asset. Given current global uncertainty and RBI rate stability, your existing Gold ETF position is well-timed. You may consider adding modestly via SGB for the interest benefit.'
+  },
+  crypto: {
+    title: 'Cryptocurrency Investment Analysis',
+    risk: 'High', riskPct: 91,
+    action: 'wait',
+    bullets: [
+      'Crypto markets remain highly speculative with 30–60% drawdowns common.',
+      'Indian regulatory environment for crypto taxation (30% flat tax) significantly impacts net returns.',
+      'Bitcoin halving cycle analysis suggests potential upside in H2 2025, but timing is uncertain.',
+      'Limit crypto allocation to 5% max of portfolio — you are already at this threshold.'
+    ],
+    explanation: 'Cryptocurrencies carry extreme volatility risk. Your current 5% allocation is appropriate. Adding more at current levels without clear regulatory clarity in India is inadvisable. Monitor for post-halving catalysts.'
+  },
+  sip: {
+    title: 'SIP Investment Analysis',
+    risk: 'Low', riskPct: 20,
+    action: 'invest',
+    bullets: [
+      'A ₹5,000/month SIP over 10 years at 12% CAGR can grow to ₹11.6 lakh.',
+      'Recommended funds: SBI Bluechip Fund (Large Cap), Axis Midcap Fund, Parag Parikh Flexi Cap.',
+      'Step-up SIPs — increase by 10% annually — dramatically improve long-term corpus.',
+      'ELSS funds (e.g., Mirae Asset Tax Saver) offer tax savings under Section 80C.'
+    ],
+    explanation: 'SIPs are one of the most effective wealth-building tools available. Rupee-cost averaging removes market timing risk. Starting immediately at any market level is better than waiting for the "right time."'
+  }
+};
+
+function getSimResponse(query) {
+  const q = query.toLowerCase();
+  if (q.includes('tesla')) return simResponses.tesla;
+  if (q.includes('gold') || q.includes('inflation') || q.includes('sgb')) return simResponses.gold;
+  if (q.includes('crypto') || q.includes('bitcoin') || q.includes('eth')) return simResponses.crypto;
+  if (q.includes('sip') || q.includes('mutual fund') || q.includes('5000') || q.includes('₹5')) return simResponses.sip;
+  return simResponses.default;
+}
+
+function setPrompt(text) {
+  document.getElementById('simInput').value = text;
+}
+
+function runSimulator() {
+  const query = document.getElementById('simInput').value.trim();
+  if (!query) { document.getElementById('simInput').focus(); return; }
+  
+  const result = document.getElementById('simResult');
+  result.innerHTML = `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div class="loading-dots"><span></span><span></span><span></span></div>
+    <div style="font-size:13px;color:var(--text-muted);margin-top:8px">Analyzing market data…</div>
+  </div>`;
+
+  setTimeout(() => {
+    const r = getSimResponse(query);
+    const riskColor = r.risk === 'Low' ? 'var(--accent-green)' : r.risk === 'High' ? 'var(--accent-red)' : 'var(--accent-amber)';
+    const barClass = r.risk === 'Low' ? 'low' : r.risk === 'High' ? 'high' : 'medium';
+    
+    result.innerHTML = `
+      <div class="result-header">
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">Analysis</div>
+          <div class="result-title">${r.title}</div>
+        </div>
+        <span class="action-badge ${r.action}">${r.action === 'invest' ? '✅ Invest' : r.action === 'wait' ? '⏳ Wait' : '🔀 Diversify'}</span>
+      </div>
+      <div class="risk-meter">
+        <div class="meter-label">Risk Level: <strong style="color:${riskColor}">${r.risk}</strong></div>
+        <div class="meter-bar-wrap"><div class="meter-bar ${barClass}" style="width:${r.riskPct}%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted)"><span>Conservative</span><span>Risk Score: ${r.riskPct}/100</span><span>Aggressive</span></div>
+      </div>
+      <div class="result-explanation">${r.explanation}</div>
+      <ul class="result-bullets">
+        ${r.bullets.map(b => `<li>${b}</li>`).join('')}
+      </ul>
+      <div style="padding:10px;background:rgba(99,179,237,0.06);border:1px solid rgba(99,179,237,0.12);border-radius:8px;font-size:11px;color:var(--text-muted)">
+        ⚠️ Disclaimer: This is AI-simulated analysis for educational purposes only. Consult a registered financial advisor before investing.
+      </div>
+    `;
+  }, 1800);
+}
+
+// ─── BEHAVIORAL INSIGHTS ───
+const insights = [
+  {
+    type: 'danger',
+    icon: '🔥',
+    title: 'High exposure to trending stocks detected',
+    desc: 'You\'ve made 4 trades in trending/momentum stocks this week (ADANI, IRFC, RVNL). This behavior correlates with FOMO-driven investing. Consider your thesis before chasing momentum.',
+    action: 'Review trades →'
+  },
+  {
+    type: 'warn',
+    icon: '⚡',
+    title: 'Possible FOMO investing behavior',
+    desc: 'Thursday had 9 trades — 3x your weekly average. Heightened trading activity during volatile sessions often leads to poor risk-adjusted returns. Take a 24-hour pause before your next trade.',
+    action: 'See trade log →'
+  },
+  {
+    type: 'warn',
+    icon: '📊',
+    title: 'Overconcentration in banking sector',
+    desc: 'Your banking exposure (HDFCBANK + SBI MF) is at 26% of portfolio. Recommended limit for single-sector exposure is 20%. Consider rebalancing toward diversified funds.',
+    action: 'Rebalance now →'
+  },
+  {
+    type: 'info',
+    icon: '⏰',
+    title: 'Timing bias: you buy at market open',
+    desc: '78% of your buy orders are placed within the first 30 minutes of market open — historically the most volatile period. Consider using limit orders or waiting for price discovery.',
+    action: 'Learn more →'
+  },
+  {
+    type: 'success',
+    icon: '✅',
+    title: 'SIP discipline maintained — excellent!',
+    desc: 'You\'ve successfully invested ₹5,000/month via SIP for 14 consecutive months without interruption. This consistent behavior is your biggest wealth-building advantage.',
+    action: 'View SIP history →'
+  }
+];
+
+function renderInsights() {
+  const list = document.getElementById('insightList');
+  if (!list) return;
+  list.innerHTML = insights.map(i => `
+    <div class="insight-alert ${i.type}">
+      <div class="insight-icon">${i.icon}</div>
+      <div class="insight-content">
+        <div class="insight-title">${i.title}</div>
+        <div class="insight-desc">${i.desc}</div>
+        <div class="insight-action">${i.action}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── CHATBOT ───
+let chatOpen = false;
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatPanel').classList.toggle('open', chatOpen);
+  document.getElementById('chatToggle').textContent = chatOpen ? '✕' : '💬';
+}
+
+const chatResponses = [
+  q => q.includes('hdfc') ? 'Your HDFC Bank position is currently down ₹2,460 (-4.9%). Technically, the stock is testing support at ₹1,580. Given RBI\'s neutral stance, I suggest holding for 2–3 months for a potential recovery to ₹1,680+.' : null,
+  q => q.includes('reliance') ? 'Reliance Industries is your top performer — up 11.5%! The stock\'s JIO+ subscriber growth and retail expansion remain strong. You could consider booking 30% profits and reinvesting in SIP.' : null,
+  q => q.includes('portfolio') || q.includes('health') ? 'Your portfolio health score is 74/100 — above average! Key strengths: good SIP discipline, gold hedging. Main concern: slightly low emergency fund and banking overconcentration.' : null,
+  q => q.includes('gold') ? 'Your Gold ETF (SGB) is performing excellently — up 10.7%. With geopolitical tensions pushing gold to 6-month highs, your 15% allocation is well-timed. Consider holding through this cycle.' : null,
+  q => q.includes('sell') || q.includes('exit') ? 'I would not recommend panic-selling in the current volatile market. If you need liquidity, consider partial exits in your best-performing positions rather than exiting fully.' : null,
+  q => q.includes('invest') || q.includes('buy') ? 'Current market conditions suggest caution for new investments in equities. VIX at 21.4 indicates elevated volatility. Wait for VIX to cool below 18 or invest in tranches via SIP.' : null,
+];
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+
+  // Loading indicator
+  const loadId = 'load-' + Date.now();
+  msgs.innerHTML += `<div class="chat-msg ai" id="${loadId}"><div class="loading-dots" style="padding:4px 0"><span></span><span></span><span></span></div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+
+  setTimeout(() => {
+    const q = msg.toLowerCase();
+    let response = null;
+    for (const fn of chatResponses) {
+      response = fn(q);
+      if (response) break;
+    }
+    if (!response) {
+      response = 'Great question! Based on your current portfolio and market conditions, I recommend a cautious approach. Would you like a detailed analysis? Try the AI Simulator for a comprehensive breakdown.';
+    }
+    const loadEl = document.getElementById(loadId);
+    if (loadEl) loadEl.textContent = response;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1200);
+}
+
+// Tab switching (visual only)
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    this.closest('.tabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
